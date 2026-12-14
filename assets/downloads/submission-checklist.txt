@@ -1,8 +1,10 @@
 ASCE ENGINEERING KNOWLEDGE-A-THON
 Submission preparation checklist
 
-Final schedule and rules will be confirmed by the organizing committee.
-Contact: asce.tokenization@gmail.com
+Submit by May 31, 2027.
+Review the rules at https://asce-tokenization.github.io/asce-knowledgeathon/rules.html
+Submit at https://asce-tokenization.github.io/asce-knowledgeathon/submit.html
+Questions? Email asce.tokenization@gmail.com.
 
 TEAM AND SCOPE
 [ ] Choose one primary challenge pathway; other pathways may also inform the work.
