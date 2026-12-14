@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ASCE CTA AI Task Force//Knowledge-a-Thon 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:knowledgeathon-briefing-20270115@asce-tokenization.github.io
+DTSTAMP:20261214T180000Z
+DTSTART:20270115T200000Z
+DTEND:20270115T210000Z
+SUMMARY:ASCE Engineering Knowledge-a-Thon Introductory Webinar
+LOCATION:Online via Zoom
+URL:https://asce-tokenization.github.io/asce-knowledgeathon/webinar.html
+DESCRIPTION:Save the date for the challenge briefing and live Q&A. 
+ Register separately for Zoom access at 
+ https://asce-tokenization.github.io/asce-knowledgeathon/webinar.html
+STATUS:CONFIRMED
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Knowledge-a-Thon webinar starts in 30 minutes.
+END:VALARM
+END:VEVENT
+END:VCALENDAR
