@@ -1,6 +1,25 @@
 'use strict';
 (() => {
   const config = window.KNOWLEDGEATHON_CONFIG || {};
+  const toggle = document.querySelector('.nav-toggle');
+  if (toggle) {
+    const nav = toggle.closest('nav');
+    const setExpanded = state => toggle.setAttribute('aria-expanded', String(state));
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
+    nav.addEventListener('focusout', event => {
+      if (event.relatedTarget && !nav.contains(event.relatedTarget)) setExpanded(false);
+    });
+    document.addEventListener('click', event => {
+      if (!nav.contains(event.target)) setExpanded(false);
+    });
+  }
   const safeUrl = value => { try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; } catch { return null; } };
   for (const [kind, key] of [['registration', 'registrationFormUrl'], ['submission', 'submissionFormUrl']]) {
     const url = safeUrl(config[key]);
