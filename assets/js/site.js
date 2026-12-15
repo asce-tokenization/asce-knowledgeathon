@@ -30,6 +30,22 @@
     document.querySelectorAll(`[data-${kind}-pending]`).forEach(el => { el.hidden = true; });
     document.querySelectorAll(`[data-${kind}-ready]`).forEach(el => { el.hidden = false; });
   }
+  // Motion is an enhancement. Keep hash targets, keyboard focus and print visible.
+  if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        reveal.unobserve(entry.target);
+      }
+    }, {rootMargin: '0px 0px 36px 0px'});
+    const items = document.querySelectorAll('.pathway, .resource, .update, .timeline li, .organizer-group, .steps > li, .finalist-callout, .section-heading, .callout');
+    for (const item of items) {
+      if (item.getBoundingClientRect().top <= window.innerHeight || item.matches(':target, :focus-within')) continue;
+      item.classList.add('reveal-item');
+      reveal.observe(item);
+    }
+    document.documentElement.classList.add('reveal-ready');
+  }
   const search = document.querySelector('#faq-search');
   if (search) {
     const details = [...document.querySelectorAll('.faq-list details')];
