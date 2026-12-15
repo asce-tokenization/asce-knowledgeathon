@@ -1,0 +1,259 @@
+name: Check public Knowledge-a-Thon site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out public source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Validate public pages and resources
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          # Standard library only. Reads checked-out public files; makes no network requests.
+          from collections import Counter
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          import re
+          import sys
+
+          root = Path.cwd().resolve()
+          pages = (
+              'index.html', 'participants.html', 'resources.html', 'rules.html',
+              'projects.html', 'organizers.html', 'updates.html', 'faqs.html',
+              'timeline.html', 'webinar.html', 'register.html', 'submit.html', '404.html',
+          )
+          downloads = (
+              'assets/downloads/project-brief-template.md',
+              'assets/downloads/submission-checklist.txt',
+              'assets/downloads/ai-use-disclosure-template.md',
+              'assets/downloads/team-formation-worksheet.csv',
+              'assets/downloads/knowledgeathon-webinar.ics',
+          )
+          favicon = 'assets/images/asce.ico'
+          logo_image = 'assets/images/asce-logo.jpg'
+          committee = 'Tokenization for Engineering Knowledge Committee'
+          errors = []
+          local_references = 0
+          form_links = Counter()
+          conference_links = 0
+
+          def fail(file, message):
+              errors.append(f'{file}: {message}')
+
+          def tokens(value):
+              return set((value or '').lower().split())
+
+          def public_file(name):
+              path = root / name
+              if not path.is_file() or any(part.is_symlink() for part in (path, *path.parents)):
+                  fail(name, 'Required regular public file is missing or is a symbolic link.')
+                  return False
+              if path.stat().st_size == 0:
+                  fail(name, 'Required public file is empty.')
+                  return False
+              return True
+
+          class Page(HTMLParser):
+              def __init__(self, source):
+                  super().__init__(convert_charrefs=True)
+                  self.tags = []
+                  self.anchors = []
+                  self.active_anchor = None
+                  self.footer_count = 0
+                  self.in_footer = False
+                  self.footer_text = ''
+                  self.feed(source)
+
+              def handle_starttag(self, tag, attributes):
+                  attrs = dict(attributes)
+                  self.tags.append((tag, attrs))
+                  if tag == 'footer':
+                      self.footer_count += 1
+                      self.in_footer = True
+                      self.footer_text = ''
+                  if tag == 'a':
+                      self.active_anchor = {
+                          'attrs': attrs, 'in_footer': self.in_footer,
+                          'preceding': self.footer_text, 'images': [], 'text': '',
+                      }
+                      self.anchors.append(self.active_anchor)
+                  if tag == 'img' and self.active_anchor is not None:
+                      self.active_anchor['images'].append(attrs)
+                  if self.in_footer and tag in ('p', 'br', 'div'):
+                      self.footer_text += ' '
+
+              def handle_startendtag(self, tag, attributes):
+                  self.handle_starttag(tag, attributes)
+                  self.handle_endtag(tag)
+
+              def handle_endtag(self, tag):
+                  if tag == 'a':
+                      self.active_anchor = None
+                  if tag == 'footer':
+                      self.in_footer = False
+
+              def handle_data(self, text):
+                  if self.in_footer:
+                      self.footer_text += text
+                  if self.active_anchor is not None:
+                      self.active_anchor['text'] += text
+
+          documents = {}
+          for name in pages:
+              if public_file(name):
+                  documents[name] = Page((root / name).read_text(encoding='utf-8'))
+          for name in (*downloads, favicon, logo_image, 'assets/js/config.js'):
+              public_file(name)
+
+          # Read the three public settings as strings; never execute config.js.
+          config_path = root / 'assets/js/config.js'
+          config = config_path.read_text(encoding='utf-8') if config_path.is_file() else ''
+          forms = {}
+          for kind in ('registration', 'webinar', 'submission'):
+              matches = re.findall(r'\b' + kind + r'FormUrl\s*:\s*([\'\"])(.*?)\1', config)
+              if len(matches) != 1:
+                  fail('assets/js/config.js', f'Expected one public {kind}FormUrl setting.')
+                  continue
+              url = matches[0][1]
+              parsed = urlsplit(url)
+              if parsed.scheme != 'https' or parsed.netloc != 'docs.google.com' or not re.fullmatch(r'/forms/d/e/[A-Za-z0-9_-]+/viewform', parsed.path):
+                  fail('assets/js/config.js', f'{kind}FormUrl must be a public HTTPS Google Forms respondent URL.')
+              forms[kind] = url
+
+          def local_link(file, value):
+              global local_references
+              if not value:
+                  return
+              try:
+                  url = urlsplit(value)
+              except ValueError:
+                  fail(file, 'Invalid link or resource URL.')
+                  return
+              if url.scheme in ('https', 'http', 'mailto', 'tel', 'data'):
+                  return
+              if url.scheme or url.netloc or url.path.startswith('/') or '\\' in url.path:
+                  fail(file, 'Use a safe relative local path or an explicit HTTPS external URL.')
+                  return
+              decoded = unquote(url.path)
+              if '\\' in decoded:
+                  fail(file, 'Backslashes are not valid portable resource paths.')
+                  return
+              target = (root / file).parent / decoded if decoded else root / file
+              if any(part.is_symlink() for part in (target, *target.parents)):
+                  fail(file, 'Local links must not follow symbolic links.')
+                  return
+              target = target.resolve()
+              if not target.is_relative_to(root):
+                  fail(file, 'Local reference escapes the website root.')
+                  return
+              if target.is_dir():
+                  target /= 'index.html'
+              if not target.is_file():
+                  fail(file, f'Missing local target: {target.relative_to(root).as_posix()}')
+                  return
+              local_references += 1
+              if url.fragment and target.suffix.lower() in ('.html', '.htm'):
+                  name = target.relative_to(root).as_posix()
+                  if name not in documents:
+                      documents[name] = Page(target.read_text(encoding='utf-8'))
+                  ids = {attrs.get('id') for _, attrs in documents[name].tags}
+                  if unquote(url.fragment) not in ids:
+                      fail(file, f'Missing fragment in {name}.')
+
+          for name, page in list(documents.items()):
+              ids = Counter(attrs['id'] for _, attrs in page.tags if attrs.get('id'))
+              if any(count > 1 for count in ids.values()):
+                  fail(name, 'Duplicate element IDs.')
+              icons = [attrs for tag, attrs in page.tags if tag == 'link' and 'icon' in tokens(attrs.get('rel')) and attrs.get('href') == favicon]
+              if len(icons) != 1:
+                  fail(name, 'Expected one link to the ASCE favicon.')
+              for tag, attrs in page.tags:
+                  for key in ('href', 'src'):
+                      if attrs.get(key):
+                          local_link(name, attrs[key])
+                  if tag == 'img' and 'alt' not in attrs:
+                      fail(name, 'Image is missing alternative text.')
+              for anchor in page.anchors:
+                  attrs = anchor['attrs']
+                  rel = tokens(attrs.get('rel'))
+                  if (attrs.get('target') or '').lower() == '_blank' and not {'noopener', 'noreferrer'} <= rel:
+                      fail(name, 'New-tab link requires noopener and noreferrer.')
+                  try:
+                      url = urlsplit(attrs.get('href') or '')
+                  except ValueError:
+                      continue
+                  host = (url.hostname or '').lower().removeprefix('www.')
+                  is_form = host in ('forms.gle', 'forms.google.com') or (host == 'docs.google.com' and url.path.startswith('/forms/'))
+                  is_conference = host == 'i3ce2027.org'
+                  if is_form or is_conference:
+                      if url.scheme != 'https' or (attrs.get('target') or '').lower() != '_blank' or not {'noopener', 'noreferrer'} <= rel:
+                          fail(name, 'Google Forms and i3CE links require HTTPS, target="_blank", and rel="noopener noreferrer".')
+                  if is_conference:
+                      conference_links += 1
+                  if is_form:
+                      kinds = [kind for kind, configured in forms.items() if attrs.get('href') == configured]
+                      if not kinds:
+                          fail(name, 'Form destination does not match a public config setting.')
+                      form_links.update(kinds)
+                  for kind, configured in forms.items():
+                      if 'data-' + kind + '-link' in attrs and attrs.get('href') != configured:
+                          fail(name, f'Static {kind} link differs from config.js.')
+              logos = [anchor for anchor in page.anchors if 'footer-asce' in tokens(anchor['attrs'].get('class'))]
+              if page.footer_count != 1 or len(logos) != 1 or not logos[0]['in_footer']:
+                  fail(name, 'Expected one .footer-asce link inside the single footer.')
+              else:
+                  anchor = logos[0]
+                  attrs = anchor['attrs']
+                  if committee not in ' '.join(anchor['preceding'].split()):
+                      fail(name, 'ASCE footer logo must follow the committee name.')
+                  if attrs.get('href') != 'https://www.asce.org/':
+                      fail(name, 'ASCE footer logo must link to https://www.asce.org/.')
+                  images = [image for image in anchor['images'] if image.get('src') == logo_image and re.search(r'\bASCE\b', image.get('alt') or '', re.I)]
+                  if not images:
+                      fail(name, 'ASCE footer link needs the ASCE logo image and identifying alt text.')
+                  if attrs.get('aria-hidden') == 'true' or re.fullmatch(r'-\d+', attrs.get('tabindex') or ''):
+                      fail(name, 'Footer logo link must be available to keyboard and assistive technology.')
+                  label = attrs.get('aria-label')
+                  if label is not None and not label.strip():
+                      fail(name, 'Footer logo link cannot have an empty accessible label.')
+                  if images and images[0].get('aria-hidden') == 'true' and not re.search(r'\bASCE\b', label or '', re.I):
+                      fail(name, 'Footer logo link needs an accessible name identifying ASCE.')
+
+          for kind in ('registration', 'webinar', 'submission'):
+              if not form_links[kind]:
+                  fail('website', f'Missing direct {kind} form link.')
+          if not conference_links:
+              fail('website', 'Missing link to the official i3CE 2027 site.')
+          for resource in downloads:
+              owner = 'webinar.html' if resource.endswith('.ics') else 'resources.html'
+              links = documents[owner].anchors if owner in documents else []
+              if not any(anchor['attrs'].get('href') == resource for anchor in links):
+                  fail(owner, f'Missing link to {resource}.')
+          for css in sorted((root / 'assets/css').glob('*.css')):
+              for match in re.finditer(r'url\(\s*[\'\"]?([^\'\")]+)[\'\"]?\s*\)', css.read_text(encoding='utf-8')):
+                  local_link(css.relative_to(root).as_posix(), match.group(1).strip())
+
+          for error in errors:
+              print('FAIL ' + error)
+          if errors:
+              print(f'Public site check failed: {len(errors)} issue(s).')
+              sys.exit(1)
+          print(f'PASS {len(pages)} pages, {len(downloads)} downloads, footer logos, favicons, and {local_references} local references.')
+          print(f'PASS {sum(form_links.values())} configured form links and {conference_links} i3CE links have safe new-tab attributes.')
+          print('No network, form submissions, account data, secrets, or deployment operations were used.')
+          PY
