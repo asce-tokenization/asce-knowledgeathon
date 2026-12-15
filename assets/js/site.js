@@ -19,9 +19,11 @@
     document.addEventListener('click', event => {
       if (!nav.contains(event.target)) setExpanded(false);
     });
+    window.addEventListener('pageshow', () => setExpanded(false));
+    window.matchMedia('(max-width: 960px)').addEventListener('change', () => setExpanded(false));
   }
   const safeUrl = value => { try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; } catch { return null; } };
-  for (const [kind, key] of [['registration', 'registrationFormUrl'], ['submission', 'submissionFormUrl']]) {
+  for (const [kind, key] of [['registration', 'registrationFormUrl'], ['webinar', 'webinarFormUrl'], ['submission', 'submissionFormUrl']]) {
     const url = safeUrl(config[key]);
     if (!url) continue;
     document.querySelectorAll(`[data-${kind}-link]`).forEach(link => { link.href = url; link.hidden = false; link.target = '_blank'; link.rel = 'noopener noreferrer'; });
@@ -32,19 +34,23 @@
   if (search) {
     const details = [...document.querySelectorAll('.faq-list details')];
     const result = document.querySelector('#faq-result');
-    search.addEventListener('input', () => {
+    const filterAnswers = () => {
       const query = search.value.trim().toLowerCase();
       let count = 0;
-      details.forEach(item => { const show = item.textContent.toLowerCase().includes(query); item.hidden = !show; if (show) count++; });
+      details.forEach(item => { const show = item.textContent.toLowerCase().replaceAll(' (opens in a new tab)', '').includes(query); item.hidden = !show; if (show) count++; });
       result.textContent = count ? `${count} question${count === 1 ? '' : 's'} found` : 'No matching questions. Try a different term or email the organizing committee.';
-    });
+    };
+    search.addEventListener('input', filterAnswers);
+    window.addEventListener('pageshow', filterAnswers);
   }
   const checklist = document.querySelector('[data-checklist]');
   if (checklist) {
     const boxes = [...checklist.querySelectorAll('input[type="checkbox"]')];
     const progress = document.querySelector('[data-check-progress]');
     const update = () => { const done = boxes.filter(box => box.checked).length; progress.textContent = `${done} of ${boxes.length} preparation checks complete. This checklist does not submit your project.`; };
-    checklist.addEventListener('change', update); update();
+    checklist.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
+    update();
   }
   const gallery = document.querySelector('#project-list');
   const projects = Array.isArray(config.publicProjects) ? config.publicProjects.filter(p => p && p.name && p.description && safeUrl(p.url)) : [];
