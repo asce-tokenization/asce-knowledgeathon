@@ -105,6 +105,9 @@ button,input,select,textarea {font:inherit}
 .webinar-spotlight-top {flex-wrap:wrap}
 .tabs {scroll-padding-inline:8px}
 .tabs a {min-height:48px}
+@media screen and (min-width:961px) {
+  .tabs {gap:clamp(14px,calc(10vw - 82px),24px)}
+}
 .table-wrap {max-width:100%;overscroll-behavior-x:contain}
 .rubric th,.rubric td {overflow-wrap:break-word}
 summary {min-height:48px}
@@ -296,20 +299,24 @@ summary:focus-visible {outline-offset:4px}
 .project-card {transition:border-color 160ms ease}
 .project-card:focus-within {border-color:var(--blue)}
 .footer-asce {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:218px;
+  /* The toolkit PNG includes clear space around the signature. */
+  display:block;
+  width:184px;
   max-width:100%;
-  padding:14px 18px;
-  margin-top:24px;
-  border:1px solid var(--line);
-  background:var(--white);
+  margin-top:6px;
+  overflow:hidden;
+  border:0;
+  background:transparent;
   text-decoration:none;
-  transition:border-color 150ms ease;
 }
-.footer-asce img {width:180px;max-width:100%;height:auto}
-.footer-asce:focus-visible {border-color:var(--blue)}
+.footer-asce img {
+  display:block;
+  width:135%;
+  max-width:none;
+  margin-inline:-17.5%;
+  height:auto;
+}
+.footer-asce:focus-visible {outline:3px solid var(--blue);outline-offset:4px}
 
 @media (hover:hover) {
   .button.light:hover {background:var(--green);border-color:var(--green);color:var(--navy)}
@@ -320,7 +327,7 @@ summary:focus-visible {outline-offset:4px}
     text-decoration:underline;
     text-decoration-thickness:2px;
   }
-  .footer-asce:hover {border-color:var(--blue)}
+  .footer-asce:hover {text-decoration:none}
 }
 
 @media screen and (min-width:961px) {
@@ -338,7 +345,7 @@ summary:focus-visible {outline-offset:4px}
   .section-heading {margin-bottom:24px}
   .prose {gap:20px}
   .button {min-height:48px}
-  .footer-asce {margin-top:20px}
+  .footer-asce {margin-top:6px}
 }
 
 /* JavaScript adds reveal-ready only after establishing its observer.
