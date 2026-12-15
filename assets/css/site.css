@@ -235,3 +235,134 @@ input[type=search],input[type=url],select {min-width:0;font-size:1rem}
   .hero .button,.form-panel .button,.webinar-rsvp .button {gap:9px;padding-inline:10px}
 }
 
+/* Editorial pacing and restrained interaction cues informed by ASCE AI RACE. */
+:root {--ease-out:cubic-bezier(.2,.6,.2,1)}
+.page-header h1,.section h2,.content-stack h2,.full-section h2 {color:var(--navy)}
+.page-header p {line-height:1.55}
+.section-heading h2,.content-stack>section h2 {line-height:1.2}
+.section-heading {margin-bottom:32px}
+.prose {gap:24px}
+.prose p,.content-stack>section>p {line-height:1.6}
+.page-layout .content-stack {gap:46px}
+.content-stack>section {scroll-margin-top:88px}
+.side-card {border-top:3px solid var(--blue)}
+.webinar-spotlight {border-top:4px solid var(--green)}
+.webinar-date {gap:5px}
+.button {
+  min-height:50px;
+  border-width:2px;
+  border-radius:999px;
+  font-weight:700;
+  line-height:1.35;
+  transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease;
+}
+.button .arrow {
+  display:inline-flex;
+  align-items:center;
+  flex:none;
+  transition:transform 160ms var(--ease-out);
+}
+.button:focus-visible {
+  background:#004a88;
+  border-color:#004a88;
+  color:var(--white);
+}
+.button.light:focus-visible {
+  background:var(--green);
+  border-color:var(--green);
+  color:var(--navy);
+}
+.button.secondary:focus-visible {
+  background:var(--pale);
+  border-color:var(--blue);
+  color:var(--blue);
+}
+.button.outline:focus-visible {
+  background:var(--navy);
+  border-color:var(--white);
+  color:var(--white);
+}
+.tabs a,.nav-toggle,summary {
+  transition:color 150ms ease,background-color 150ms ease,border-color 150ms ease;
+}
+.nav-toggle span:last-child::after {transition:transform 160ms var(--ease-out)}
+.hero-secondary-link,.text-link,.resource>a,.calendar-link,.spotlight-details,
+.timeline-action,.footer-links a,.organizer-group li>a {
+  text-decoration-skip-ink:auto;
+  transition:color 150ms ease,text-decoration-color 150ms ease;
+}
+details[open]>summary {color:var(--blue)}
+summary:focus-visible {outline-offset:4px}
+.project-card {transition:border-color 160ms ease}
+.project-card:focus-within {border-color:var(--blue)}
+.footer-asce {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:218px;
+  max-width:100%;
+  padding:14px 18px;
+  margin-top:24px;
+  border:1px solid var(--line);
+  background:var(--white);
+  text-decoration:none;
+  transition:border-color 150ms ease;
+}
+.footer-asce img {width:180px;max-width:100%;height:auto}
+.footer-asce:focus-visible {border-color:var(--blue)}
+
+@media (hover:hover) {
+  .button.light:hover {background:var(--green);border-color:var(--green);color:var(--navy)}
+  .button.secondary:hover {border-color:var(--blue)}
+  .button.outline:hover {background:var(--navy);border-color:var(--white)}
+  .button:hover .arrow {transform:translateX(3px)}
+  .hero-secondary-link:hover,.text-link:hover,.calendar-link:hover,.timeline-action:hover {
+    text-decoration:underline;
+    text-decoration-thickness:2px;
+  }
+  .footer-asce:hover {border-color:var(--blue)}
+}
+
+@media screen and (min-width:961px) {
+  .section {padding-block:72px}
+  .section+.section {padding-top:0}
+  .page-header {padding-block:48px 44px}
+  .page-layout {padding-block:52px 72px}
+  .full-section {padding-block:52px 72px}
+  .pathway {padding-block:34px}
+  .site-footer {padding-top:48px}
+}
+
+@media screen and (max-width:760px) {
+  .page-layout .content-stack {gap:36px}
+  .section-heading {margin-bottom:24px}
+  .prose {gap:20px}
+  .button {min-height:48px}
+  .footer-asce {margin-top:20px}
+}
+
+/* JavaScript adds reveal-ready only after establishing its observer.
+   Without that opt-in, every block remains visible in the normal document flow. */
+.reveal-item {opacity:1;transform:none}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .reveal-ready .reveal-item {
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity 360ms ease-out,transform 360ms var(--ease-out);
+  }
+  .reveal-ready .reveal-item.is-visible,
+  .reveal-ready .reveal-item:target,
+  .reveal-ready .reveal-item:focus-within {
+    opacity:1;
+    transform:none;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .reveal-ready .reveal-item {opacity:1!important;transform:none!important;transition:none!important}
+  .button .arrow {transform:none!important}
+}
+@media print {
+  .reveal-ready .reveal-item {opacity:1!important;transform:none!important;transition:none!important}
+  .footer-asce {break-inside:avoid;border:0;padding:0;margin-top:16px}
+}
+
