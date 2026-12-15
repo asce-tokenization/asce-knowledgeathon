@@ -45,7 +45,14 @@ jobs:
               'assets/downloads/knowledgeathon-webinar.ics',
           )
           favicon = 'assets/images/asce.ico'
-          logo_image = 'assets/images/asce-logo.jpg'
+          logo_image = 'assets/images/asce-logo.png'
+          tabs = [
+              ('index.html', 'Overview'), ('participants.html', 'Participants'),
+              ('submit.html', 'Submission'), ('resources.html', 'Resources'),
+              ('rules.html', 'Rules'), ('projects.html', 'Project gallery'),
+              ('organizers.html', 'Committee'), ('updates.html', 'Updates'),
+              ('faqs.html', 'FAQs'), ('timeline.html', 'Timeline'),
+          ]
           committee = 'Tokenization for Engineering Knowledge Committee'
           errors = []
           local_references = 0
@@ -72,6 +79,7 @@ jobs:
               def __init__(self, source):
                   super().__init__(convert_charrefs=True)
                   self.tags = []
+                  self.in_nav = False
                   self.anchors = []
                   self.active_anchor = None
                   self.footer_count = 0
@@ -82,13 +90,15 @@ jobs:
               def handle_starttag(self, tag, attributes):
                   attrs = dict(attributes)
                   self.tags.append((tag, attrs))
+                  if tag == 'nav':
+                      self.in_nav = 'primary-nav' in tokens(attrs.get('class'))
                   if tag == 'footer':
                       self.footer_count += 1
                       self.in_footer = True
                       self.footer_text = ''
                   if tag == 'a':
                       self.active_anchor = {
-                          'attrs': attrs, 'in_footer': self.in_footer,
+                          'attrs': attrs, 'in_footer': self.in_footer, 'in_nav': self.in_nav,
                           'preceding': self.footer_text, 'images': [], 'text': '',
                       }
                       self.anchors.append(self.active_anchor)
@@ -102,6 +112,8 @@ jobs:
                   self.handle_endtag(tag)
 
               def handle_endtag(self, tag):
+                  if tag == 'nav':
+                      self.in_nav = False
                   if tag == 'a':
                       self.active_anchor = None
                   if tag == 'footer':
@@ -176,6 +188,16 @@ jobs:
                       fail(file, f'Missing fragment in {name}.')
 
           for name, page in list(documents.items()):
+              nav = [a for a in page.anchors if a['in_nav']]
+              if [(a['attrs'].get('href'), a['text'].strip()) for a in nav] != tabs:
+                  fail(name, 'Check the ten competition tabs and their order.')
+              current = [a['attrs'].get('href') for a in nav if a['attrs'].get('aria-current') == 'page']
+              if current != ([name] if name in dict(tabs) else []):
+                  fail(name, 'Check the current competition tab.')
+              if name == 'organizers.html':
+                  body = (root / name).read_text(encoding='utf-8')
+                  if '<h1>Committee</h1>' not in body or '<h2>Core Committee Members</h2>' not in body:
+                      fail(name, 'Expected committee page headings.')
               ids = Counter(attrs['id'] for _, attrs in page.tags if attrs.get('id'))
               if any(count > 1 for count in ids.values()):
                   fail(name, 'Duplicate element IDs.')
