@@ -3,36 +3,75 @@ Submission preparation checklist
 
 Submit by May 31, 2027.
 Review the rules at https://asce-tokenization.github.io/asce-knowledgeathon/rules.html
-Submit at https://asce-tokenization.github.io/asce-knowledgeathon/submit.html
+Open the submission guide and form at https://asce-tokenization.github.io/asce-knowledgeathon/submit.html
 Questions? Email asce.tokenization@gmail.com.
 
+Use this checklist to prepare a complete, reviewable entry. It does not add page
+limits, scoring weights, or technology requirements to the published rules.
+
 TEAM AND SCOPE
-[ ] Choose one primary challenge pathway; other pathways may also inform the work.
+[ ] Confirm your roster by February 28, 2027. The team lead selects Team
+    confirmation in the registration form. Keep personal contact details private.
+[ ] Choose one primary pathway. Other pathways may also inform the work.
+    - Tokenization and Verification
+    - Community Onboarding and Ecosystem Growth
+    - Sustainability, Governance, and Stewardship
 [ ] Identify the civil or environmental engineering domain and real problem.
 [ ] Confirm one designated team lead and at least one ASCE member on the team.
+    A person may lead only one team. Do not provide membership numbers.
+
+Registration milestones are separate from final submission. Register individually
+by February 15, 2027. By February 28, one lead should confirm the team through the
+competition registration form. Webinar signup is also separate.
 
 REQUIRED MATERIALS
-[ ] Concise project brief.
-[ ] Concrete core artifact or prototype with clear review instructions.
-[ ] Trust and reuse explanation: provenance, integrity, applicability, limitations, human review, reuse.
-[ ] Ecosystem growth statement connecting beyond the immediate project.
-[ ] Practical demonstration video no longer than 10 minutes; slides alone are insufficient.
-[ ] AI-use disclosure with tools, purposes, affected work, validation, and limitations.
-[ ] Licensing and ownership note with permissions, attribution, and reuse restrictions.
+[ ] Concise project brief explaining the problem, domain, asset, approach,
+    trustworthiness challenge, and broader ecosystem relevance.
+[ ] Concrete core artifact or prototype with clear review instructions. This can
+    be a schema, workflow, diagram, notebook, or demonstrated governance framework.
+[ ] Trust and reuse explanation covering provenance, integrity, applicability,
+    limitations, human review, and responsible reuse.
+[ ] Ecosystem growth statement connecting to at least one broader ASCE community
+    or ecosystem function beyond the immediate project.
+[ ] Practical demonstration video no longer than 10 minutes showing the work in
+    use. Slides can introduce the context but are not sufficient on their own.
+[ ] AI-use disclosure identifying tools, purposes, affected work, validation, and
+    limitations or dependencies. If no AI was used, state that clearly.
+[ ] Licensing and ownership note identifying sources, permissions, attribution,
+    and restrictions on sharing or reuse.
+
+Explanations may appear in clearly labeled brief sections or supporting documents.
+Give exact locations so reviewers can find every component.
 
 LINKS AND ACCESS
-[ ] Organize files in a dedicated GitHub repository or Google Drive folder.
-[ ] Include a README or index mapping all submission components.
+[ ] Provide a main materials URL for a GitHub repository or Google Drive folder
+    containing the brief and artifact, with access to all other required materials.
 [ ] Provide a YouTube or Google Drive link to the demonstration video.
-[ ] Verify all links and video playback in a signed-out/private browser.
-[ ] Ensure reviewers have view access to every required component.
-[ ] Contact the committee in advance if private review access is needed.
-[ ] Remove confidential, unrelated, or unauthorized material from the shared folder.
+[ ] Provide a clear starting point and instructions for inspecting or running the
+    artifact. Identify required inputs, tools, dependencies, and access needs.
+[ ] Verify links and video playback in a signed-out or private browser. If public
+    sharing is unsuitable, arrange approved private review with the committee
+    before submission and confirm access through that arrangement.
+[ ] Keep required materials accessible to reviewers throughout evaluation.
+[ ] Remove unrelated personal information and material you lack permission to share.
+
+RECOMMENDED PRESENTATION CHECKS
+[ ] Add a README or index mapping the components and their locations.
 [ ] Identify a stable release, commit, or version where practical.
+[ ] Separate completed results from proposed work, and state known limitations.
+[ ] Use clear labels and explanations for reviewers from other engineering domains.
 
 FINAL CHECK
 [ ] Review the published rules and confirmed deadline on the event website.
-[ ] Submit the required links through the event submission form.
+[ ] Prepare the form fields for team name and lead, project title, primary pathway,
+    materials URL, video URL, project summary, and team affiliations. Identify the
+    ASCE member by name only.
+[ ] Summarize AI use, validation, and ownership in the form or identify their exact
+    locations in the project materials.
+[ ] Complete the readiness acknowledgment and submit the project form.
+[ ] Choose a public-gallery preference if desired. Gallery display is optional and
+    subject to committee review.
 [ ] Keep a copy of the links and submitted information.
 
-This checklist is a preparation tool. Completing it does not submit your project.
+This checklist is a preparation tool. Completing it or sharing a folder does not
+submit your project. Use the submission form linked from the event website.
