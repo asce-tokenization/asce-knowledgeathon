@@ -142,8 +142,10 @@ jobs:
                   fail('assets/js/config.js', f'Expected one public {kind}FormUrl setting.')
                   continue
               url = matches[0][1]
-              parsed = urlsplit(url)
-              if parsed.scheme != 'https' or parsed.netloc != 'docs.google.com' or not re.fullmatch(r'/forms/d/e/[A-Za-z0-9_-]+/viewform', parsed.path):
+              if kind == 'webinar':
+                  if not re.fullmatch(r'https://cmu\.zoom\.us/meeting/register/[A-Za-z0-9_-]+', url):
+                      fail('assets/js/config.js', 'webinarFormUrl must be a public CMU Zoom registration URL.')
+              elif not re.fullmatch(r'https://docs\.google\.com/forms/d/e/[A-Za-z0-9_-]+/viewform', url):
                   fail('assets/js/config.js', f'{kind}FormUrl must be a public HTTPS Google Forms respondent URL.')
               forms[kind] = url
 
@@ -220,11 +222,11 @@ jobs:
                   except ValueError:
                       continue
                   host = (url.hostname or '').lower().removeprefix('www.')
-                  is_form = host in ('forms.gle', 'forms.google.com') or (host == 'docs.google.com' and url.path.startswith('/forms/'))
+                  is_form = host in ('forms.gle', 'forms.google.com') or (host == 'docs.google.com' and url.path.startswith('/forms/')) or host.endswith('.zoom.us')
                   is_conference = host == 'i3ce2027.org'
                   if is_form or is_conference:
                       if url.scheme != 'https' or (attrs.get('target') or '').lower() != '_blank' or not {'noopener', 'noreferrer'} <= rel:
-                          fail(name, 'Google Forms and i3CE links require HTTPS, target="_blank", and rel="noopener noreferrer".')
+                          fail(name, 'Zoom, Google Forms and i3CE links require HTTPS, target="_blank", and rel="noopener noreferrer".')
                   if is_conference:
                       conference_links += 1
                   if is_form:
