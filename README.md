@@ -8,7 +8,7 @@ Website source for a challenge to turn civil and environmental engineering asset
 
 - [Competition registration](https://docs.google.com/forms/d/e/1FAIpQLScQpyd6pyuBRxxfMBrZZCL-WFXvioluGoeiAYwHpKtMCgS8sg/viewform)
 - [Project submission](https://docs.google.com/forms/d/e/1FAIpQLScCnMe40zfaI8byZu1UbI0-mUNDU7n-X5RRuMF8tEYNNldOmg/viewform)
-- [Webinar registration](https://docs.google.com/forms/d/e/1FAIpQLSd2-zmrChubHq5udiH7XGHNd43S0zl9uUrGCPOqKJqG_w3vBQ/viewform)
+- [Webinar registration on Zoom](https://cmu.zoom.us/meeting/register/h4oZnUbZR06OOHuYXYjsPg)
 - [Webinar details and calendar](https://asce-tokenization.github.io/asce-knowledgeathon/webinar.html)
 - [Committee](https://asce-tokenization.github.io/asce-knowledgeathon/organizers.html)
 
@@ -22,15 +22,15 @@ Ten main pages cover Overview, Participants, Submission, Resources, Rules, Proje
 
 Preparation templates and the webinar calendar file are under `assets/downloads/`. The calendar file saves the briefing time and links to its event page.
 
-The homepage links directly to competition and webinar signup. Google Forms and i3CE links open in new tabs. Webinar signup requires affiliation and role and includes an optional question field.
+Register for the January 15 webinar on CMU Zoom with your first name, last name and email address. Competition registration and project submission use separate Google Forms. Zoom, Google Forms and i3CE links on the website open in new tabs.
 
 ## Maintenance
 
-This is a buildless static site with 28 website files plus this README, for 28 files in total. Keep `index.html` at the root and preserve the `assets/` folders. GitHub Pages uses `main` and `/(root)`. The ASCE favicon is `assets/images/asce.ico` and page icons are included inline in the HTML.
+This is a buildless static site with 28 website files, this README and a validation workflow. Keep `index.html` at the root and preserve the `assets/` folders. GitHub Pages uses `main` and `/(root)`. The ASCE favicon is `assets/images/asce.ico` and page icons are included inline in the HTML.
 
 Edit HTML for content, `assets/css/site.css` for styles, and `assets/js/config.js` for public form destinations and approved gallery data. The form settings are `webinarFormUrl`, `registrationFormUrl`, and `submissionFormUrl`. Keep static form links in HTML consistent with the config. Commit changes and verify the resulting Pages deployment.
 
-This source includes the December 15, 2026 website updates. Source updates alone do not confirm that a new deployment has completed. Check the repository's Pages deployment status and the live site.
+After each update, check the repository's Pages deployment status and the live site.
 
 Publish participant and project details only with permission. ASCE marks retain their original ownership. The local font includes its SIL Open Font License.
 
